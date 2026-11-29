@@ -998,7 +998,12 @@ async def main():
     scheduler.add_job(send_daily_reminders, trigger="cron", hour=20, minute=0)
     scheduler.start()
 
-    await dp.start_polling(bot)
+    try:
+        await dp.start_polling(bot)
+    finally:
+        scheduler.shutdown(wait=False)
+        await bot.session.close()
+        logger.info("Бот и планировщик корректно остановлены.")
 
 
 if __name__ == "__main__":
