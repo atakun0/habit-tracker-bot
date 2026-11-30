@@ -1,7 +1,24 @@
-venv/
+# Окружение и секреты
 .env
-*.db
+.venv/
+venv/
+
+# Кэш Python и инструментов
 __pycache__/
-*.pyc
-bot.log
-bot_activity.log
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# База данных и логи
+*.db
+*.sqlite3
+*.log
+*.log.*
+
+# Временные файлы выгрузок и графиков
+*.png
+*.xlsx
+
+# IDE
+.vscode/
+.idea/
