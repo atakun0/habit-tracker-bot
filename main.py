@@ -5,7 +5,11 @@ import os
 import random
 from logging.handlers import RotatingFileHandler
 
+import matplotlib
+
+matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+
 import numpy as np
 import pandas as pd
 from aiogram import Bot, Dispatcher, F
@@ -166,6 +170,15 @@ async def send_morning_greeting():
             )
         except Exception as e:
             logger.error(f"Не удалось отправить утреннее сообщение пользователю {user_id}: {e}")
+
+
+async def send_temp_photo(message: Message, filename: str, caption: str):
+    """Отправляет временный график и гарантированно удаляет файл с диска."""
+    try:
+        await message.answer_photo(FSInputFile(filename), caption=caption)
+    finally:
+        if os.path.exists(filename):
+            os.remove(filename)
 
 
 async def send_daily_reminders():
@@ -821,8 +834,7 @@ async def send_chart_handler(message: Message):
     plt.savefig(filename)
     plt.close()
 
-    await message.answer_photo(FSInputFile(filename), caption="Твои данные в виде графика! 📊")
-    os.remove(filename)
+    await send_temp_photo(message, filename, "...")
 
 
 @dp.message(Command("growth"))
@@ -849,11 +861,7 @@ async def growth_chart_handler(message: Message):
     plt.savefig(filename)
     plt.close()
 
-    await message.answer_photo(
-        FSInputFile(filename),
-        caption="📈 <b>Твой долгосрочный прогресс!</b>\nГрафик кумулятивного роста.",
-    )
-    os.remove(filename)
+    await send_temp_photo(message, filename, "...")
 
 
 @dp.message(Command("rolling"))
@@ -885,11 +893,7 @@ async def rolling_average_handler(message: Message):
     plt.savefig(filename)
     plt.close()
 
-    await message.answer_photo(
-        FSInputFile(filename),
-        caption="📉 <b>Твой сглаженный тренд!</b>\nКрасная линия показывает реальную динамику без учета дневных скачков.",
-    )
-    os.remove(filename)
+    await send_temp_photo(message, filename, "...")
 
 
 @dp.message(Command("balance"))
@@ -922,11 +926,7 @@ async def balance_radar_handler(message: Message):
     plt.savefig(filename, bbox_inches="tight")
     plt.close()
 
-    await message.answer_photo(
-        FSInputFile(filename),
-        caption="🕸 <b>Твой баланс привычек!</b>\nЧем ровнее фигура, тем гармоничнее твоя рутина.",
-    )
-    os.remove(filename)
+    await send_temp_photo(message, filename, "...")
 
 
 @dp.message(Command("pie"))
@@ -956,11 +956,7 @@ async def pie_chart_handler(message: Message):
     plt.savefig(filename, bbox_inches="tight")
     plt.close()
 
-    await message.answer_photo(
-        FSInputFile(filename),
-        caption="🍩 <b>Твоя круговая диаграмма!</b>\nНаглядно показывает, какие рутины забирают максимум твоего фокуса.",
-    )
-    os.remove(filename)
+    await send_temp_photo(message, filename, "...")
 
 
 # ==========================================
