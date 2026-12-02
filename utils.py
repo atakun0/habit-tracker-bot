@@ -21,3 +21,21 @@ def make_progress_bar(current: int, target: int = TARGET_DAYS) -> str:
     percent = min(max(current / target, 0.0), 1.0)
     filled_blocks = int(percent * 10)
     return "█" * filled_blocks + "░" * (10 - filled_blocks)
+
+MAX_HABIT_NAME_LENGTH = 25
+
+def validate_habit_name(
+    raw_name: str | None, existing_habits: list[str]
+) -> tuple[str | None, str | None]:
+    """Проверяет название привычки. Возвращает (очищенное_имя, текст_ошибки)."""
+    if not raw_name or not raw_name.strip():
+        return None, "Название не может быть пустым. Отправь текстовое сообщение."
+
+    name = raw_name.strip()
+    if len(name) > MAX_HABIT_NAME_LENGTH:
+        return None, f"Название слишком длинное (максимум {MAX_HABIT_NAME_LENGTH} символов)."
+
+    if name in existing_habits:
+        return None, f"Привычка «{name}» уже есть в твоем списке."
+
+    return name, None

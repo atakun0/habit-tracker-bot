@@ -30,7 +30,7 @@ from aiogram.types import (
 )
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from dotenv import load_dotenv
-from utils import TARGET_DAYS, get_streak_emoji, make_progress_bar
+from utils import TARGET_DAYS, get_streak_emoji, make_progress_bar, validate_habit_name
 
 from db import (
     add_habit,
@@ -278,8 +278,13 @@ async def add_habit_start(message: Message, state: FSMContext):
 
 @dp.message(AddHabit.waiting_for_name)
 async def add_habit_name(message: Message, state: FSMContext):
-    habit_name = message.text
-    add_habit(message.from_user.id, habit_name)
+    user_id = message.from_user.id
+    habit_name, error = validate_habit_name(message.text, get_habits(user_id))
+    if error:
+        await message.answer(error)
+        return
+
+    add_habit(user_id, habit_name)
     await message.answer(
         f"Супер! Привычка «{habit_name}» успешно добавлена и сохранена в базу!",
         reply_markup=main_kb,
@@ -377,10 +382,15 @@ async def edit_habit_old_name(message: Message, state: FSMContext):
 
 @dp.message(EditHabit.waiting_for_new_name)
 async def edit_habit_new_name(message: Message, state: FSMContext):
-    new_name = message.text
+    user_id = message.from_user.id
+    new_name, error = validate_habit_name(message.text, get_habits(user_id))
+    if error:
+        await message.answer(error)
+        return
+
     data = await state.get_data()
     old_name = data["old_name"]
-    rename_habit(message.from_user.id, old_name, new_name)
+    rename_habit(user_id, old_name, new_name)
     await message.answer(
         f"Готово! Привычка «{old_name}» переименована в «{new_name}».",
         reply_markup=main_kb,

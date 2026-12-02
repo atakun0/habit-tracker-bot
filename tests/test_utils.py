@@ -1,5 +1,5 @@
 import pytest
-from utils import get_streak_emoji, make_progress_bar
+from utils import get_streak_emoji, make_progress_bar, validate_habit_name
 
 
 @pytest.mark.parametrize(
@@ -35,3 +35,11 @@ def test_make_progress_bar_bounds():
     # Отрицательный прогресс и нулевая цель
     assert make_progress_bar(-5, 10) == "░░░░░░░░░░"
     assert make_progress_bar(5, 0) == "░░░░░░░░░░"
+
+
+def test_validate_habit_name():
+    assert validate_habit_name("  Бег  ", ["Чтение"]) == ("Бег", None)
+    assert validate_habit_name(None, [])[0] is None
+    assert validate_habit_name("   ", [])[0] is None
+    assert validate_habit_name("А" * 26, [])[0] is None
+    assert validate_habit_name("Чтение", ["Чтение"])[0] is None
