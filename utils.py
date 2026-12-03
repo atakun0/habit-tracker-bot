@@ -39,3 +39,9 @@ def validate_habit_name(
         return None, f"Привычка «{name}» уже есть в твоем списке."
 
     return name, None
+
+def parse_admin_ids(raw_ids: str | None) -> set[int]:
+    """Преобразует строку вида '12345, 67890' в множество целых ID."""
+    if not raw_ids:
+        return set()
+    return {int(x.strip()) for x in raw_ids.split(",") if x.strip().isdigit()}

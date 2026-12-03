@@ -30,7 +30,7 @@ from aiogram.types import (
 )
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from dotenv import load_dotenv
-from utils import TARGET_DAYS, get_streak_emoji, make_progress_bar, validate_habit_name
+from utils import TARGET_DAYS, get_streak_emoji, make_progress_bar, validate_habit_name, parse_admin_ids
 
 from db import (
     add_habit,
@@ -86,6 +86,24 @@ bot = Bot(
     session=session,
     default=DefaultBotProperties(parse_mode=ParseMode.HTML),
 )
+
+from utils import (
+    TARGET_DAYS,
+    get_streak_emoji,
+    make_progress_bar,
+    parse_admin_ids,
+    validate_habit_name,
+)
+
+ADMIN_IDS = parse_admin_ids(os.getenv("ADMIN_IDS"))from utils import (
+    TARGET_DAYS,
+    get_streak_emoji,
+    make_progress_bar,
+    parse_admin_ids,
+    validate_habit_name,
+)
+
+ADMIN_IDS = parse_admin_ids(os.getenv("ADMIN_IDS"))
 
 dp = Dispatcher()
 dp.message.middleware(AntiSpamMiddleware(limit_seconds=0.5))
@@ -245,6 +263,10 @@ async def cancel_handler(message: Message, state: FSMContext):
 
 @dp.message(Command("admin"))
 async def admin_panel_handler(message: Message):
+    if message.from_user.id not in ADMIN_IDS:
+        await message.answer("⛔️ Недостаточно прав для выполнения этой команды.")
+        return
+    
     users = get_all_users()
     await message.answer(
         f"🔧 <b>Панель администратора</b>\n\n"

@@ -1,5 +1,5 @@
 import pytest
-from utils import get_streak_emoji, make_progress_bar, validate_habit_name
+from utils import get_streak_emoji, make_progress_bar, validate_habit_name, parse_admin_ids
 
 
 @pytest.mark.parametrize(
@@ -43,3 +43,9 @@ def test_validate_habit_name():
     assert validate_habit_name("   ", [])[0] is None
     assert validate_habit_name("А" * 26, [])[0] is None
     assert validate_habit_name("Чтение", ["Чтение"])[0] is None
+
+def test_parse_admin_ids():
+    assert parse_admin_ids("123, 456,789") == {123, 456, 789}
+    assert parse_admin_ids("123, abc, ") == {123}
+    assert parse_admin_ids("") == set()
+    assert parse_admin_ids(None) == set()
