@@ -95,15 +95,14 @@ from utils import (
     validate_habit_name,
 )
 
-ADMIN_IDS = parse_admin_ids(os.getenv("ADMIN_IDS"))from utils import (
+ADMIN_IDS = parse_admin_ids(os.getenv("ADMIN_IDS"))
+from utils import (
     TARGET_DAYS,
     get_streak_emoji,
     make_progress_bar,
     parse_admin_ids,
     validate_habit_name,
 )
-
-ADMIN_IDS = parse_admin_ids(os.getenv("ADMIN_IDS"))
 
 dp = Dispatcher()
 dp.message.middleware(AntiSpamMiddleware(limit_seconds=0.5))
