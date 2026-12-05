@@ -599,12 +599,15 @@ async def export_excel_handler(message: Message):
     filename = f"habit_backup_{user_id}.xlsx"
     df.to_excel(filename, index=False, engine="openpyxl")
 
-    doc = FSInputFile(filename)
-    await message.answer_document(
-        doc,
-        caption="📁 <b>Твой датасет готов!</b>\nВсе логи выгружены в Excel.",
-    )
-    os.remove(filename)
+    try:
+        doc = FSInputFile(filename)
+        await message.answer_document(
+            doc,
+            caption="📁 <b>Твой датасет готов!</b>\nВсе логи выгружены в Excel.",
+        )
+    finally:
+        if os.path.exists(filename):
+            os.remove(filename)
 
 
 # ==========================================
