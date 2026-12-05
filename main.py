@@ -9,7 +9,6 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-
 import numpy as np
 import pandas as pd
 from aiogram import Bot, Dispatcher, F
@@ -30,7 +29,6 @@ from aiogram.types import (
 )
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from dotenv import load_dotenv
-from utils import TARGET_DAYS, get_streak_emoji, make_progress_bar, validate_habit_name, parse_admin_ids
 
 from db import (
     add_habit,
@@ -48,6 +46,13 @@ from db import (
 )
 from keyboards import cancel_kb, habits_kb, main_kb
 from middlewares import AntiSpamMiddleware
+from utils import (
+    TARGET_DAYS,
+    get_streak_emoji,
+    make_progress_bar,
+    parse_admin_ids,
+    validate_habit_name,
+)
 
 # ==========================================
 # 1. КОНФИГУРАЦИЯ И ЛОГИРОВАНИЕ
@@ -76,6 +81,7 @@ logger.info("Система логирования успешно инициал
 load_dotenv()
 TOKEN = os.getenv("BOT_TOKEN")
 PROXY_URL = os.getenv("PROXY_URL")
+ADMIN_IDS = parse_admin_ids(os.getenv("ADMIN_IDS"))
 
 if not TOKEN:
     raise ValueError("Переменная окружения BOT_TOKEN не задана в .env")
@@ -85,23 +91,6 @@ bot = Bot(
     token=TOKEN,
     session=session,
     default=DefaultBotProperties(parse_mode=ParseMode.HTML),
-)
-
-from utils import (
-    TARGET_DAYS,
-    get_streak_emoji,
-    make_progress_bar,
-    parse_admin_ids,
-    validate_habit_name,
-)
-
-ADMIN_IDS = parse_admin_ids(os.getenv("ADMIN_IDS"))
-from utils import (
-    TARGET_DAYS,
-    get_streak_emoji,
-    make_progress_bar,
-    parse_admin_ids,
-    validate_habit_name,
 )
 
 dp = Dispatcher()
@@ -144,6 +133,7 @@ def get_logs_df(user_id: int, normalize: bool = False) -> pd.DataFrame | None:
     if normalize:
         df["Дата"] = df["Дата"].dt.normalize()
     return df
+
 
 async def set_default_commands(bot: Bot):
     commands = [
@@ -243,7 +233,8 @@ async def command_help_handler(message: Message):
         "📋 <b>Мои привычки</b> — посмотреть весь список твоих целей.\n"
         "📊 <b>Статистика</b> — узнать, сколько раз была выполнена каждая привычка.\n"
         "🗑 <b>Удалить привычку</b> — убрать неактуальную цель.\n\n"
-        "<i>💡 Если бот ждет от тебя ввода, а ты передумал — просто нажми кнопку «Отмена» или напиши команду /cancel.</i>"
+        "<i>💡 Если бот ждет от тебя ввода, а ты передумал — "
+        "просто нажми кнопку «Отмена» или напиши команду /cancel.</i>"
     )
     await message.answer(help_text)
 
@@ -265,7 +256,7 @@ async def admin_panel_handler(message: Message):
     if message.from_user.id not in ADMIN_IDS:
         await message.answer("⛔️ Недостаточно прав для выполнения этой команды.")
         return
-    
+
     users = get_all_users()
     await message.answer(
         f"🔧 <b>Панель администратора</b>\n\n"
@@ -275,6 +266,10 @@ async def admin_panel_handler(message: Message):
 
 @dp.message(Command("backup"))
 async def backup_database_handler(message: Message):
+    if message.from_user.id not in ADMIN_IDS:
+        await message.answer("⛔️ Недостаточно прав для выполнения этой команды.")
+        return
+
     try:
         db_file = FSInputFile("habits.db")
         await message.answer_document(
@@ -623,8 +618,13 @@ async def data_insights_handler(message: Message):
     day_counts = df["Дата"].dt.dayofweek.value_counts()
     best_day_index = day_counts.idxmax()
     days_ru = {
-        0: "Понедельник", 1: "Вторник", 2: "Среда",
-        3: "Четверг", 4: "Пятница", 5: "Суббота", 6: "Воскресенье",
+        0: "Понедельник",
+        1: "Вторник",
+        2: "Среда",
+        3: "Четверг",
+        4: "Пятница",
+        5: "Суббота",
+        6: "Воскресенье",
     }
     best_day = days_ru.get(best_day_index, "Неизвестно")
     await message.answer(
@@ -857,10 +857,16 @@ async def send_chart_handler(message: Message):
     ax1.tick_params(axis="x", rotation=45)
 
     if sum(counts) > 0:
-        ax2.pie(counts, labels=habits, autopct="%1.1f%%", startangle=90, colors=plt.cm.Paired.colors)
+        ax2.pie(
+            counts,
+            labels=habits,
+            autopct="%1.1f%%",
+            startangle=90,
+            colors=plt.cm.Paired.colors,
+        )
         ax2.set_title("Доля привычек")
     else:
-        ax2.text(0.5, 0.5, "Пока нет выполнений", ha="center", va="center")
+        ax2.text(0.5, 0.5, "Нет данных", ha="center", va="center")
         ax2.axis("off")
 
     plt.tight_layout()
@@ -868,7 +874,7 @@ async def send_chart_handler(message: Message):
     plt.savefig(filename)
     plt.close()
 
-    await send_temp_photo(message, filename, "...")
+    await send_temp_photo(message, filename, "📈 <b>Твой визуальный прогресс!</b>")
 
 
 @dp.message(Command("growth"))
@@ -883,7 +889,14 @@ async def growth_chart_handler(message: Message):
     daily["Кумулятивно"] = daily["Количество"].cumsum()
 
     plt.figure(figsize=(10, 5))
-    plt.plot(daily["Дата"], daily["Кумулятивно"], marker="o", color="#2ecc71", linewidth=2, markersize=6)
+    plt.plot(
+        daily["Дата"],
+        daily["Кумулятивно"],
+        marker="o",
+        color="#2ecc71",
+        linewidth=2,
+        markersize=6,
+    )
     plt.title("Кумулятивный рост выполненных привычек", fontsize=14)
     plt.xlabel("Дата", fontsize=12)
     plt.ylabel("Всего выполнений", fontsize=12)
@@ -895,7 +908,7 @@ async def growth_chart_handler(message: Message):
     plt.savefig(filename)
     plt.close()
 
-    await send_temp_photo(message, filename, "...")
+    await send_temp_photo(message, filename, "🚀 <b>График кумулятивного роста</b>")
 
 
 @dp.message(Command("rolling"))
@@ -927,7 +940,7 @@ async def rolling_average_handler(message: Message):
     plt.savefig(filename)
     plt.close()
 
-    await send_temp_photo(message, filename, "...")
+    await send_temp_photo(message, filename, "📉 <b>Сглаженный тренд (SMA-7)</b>")
 
 
 @dp.message(Command("balance"))
@@ -960,7 +973,7 @@ async def balance_radar_handler(message: Message):
     plt.savefig(filename, bbox_inches="tight")
     plt.close()
 
-    await send_temp_photo(message, filename, "...")
+    await send_temp_photo(message, filename, "🕸 <b>Твой радар баланса привычек</b>")
 
 
 @dp.message(Command("pie"))
@@ -990,7 +1003,7 @@ async def pie_chart_handler(message: Message):
     plt.savefig(filename, bbox_inches="tight")
     plt.close()
 
-    await send_temp_photo(message, filename, "...")
+    await send_temp_photo(message, filename, "🥧 <b>Долевое распределение привычек</b>")
 
 
 # ==========================================

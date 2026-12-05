@@ -1,5 +1,6 @@
 import pytest
-from utils import get_streak_emoji, make_progress_bar, validate_habit_name, parse_admin_ids
+
+from utils import get_streak_emoji, make_progress_bar, parse_admin_ids, validate_habit_name
 
 
 @pytest.mark.parametrize(

@@ -1,7 +1,9 @@
 import time
 from typing import Any, Awaitable, Callable, Dict
+
 from aiogram import BaseMiddleware
 from aiogram.types import Message
+
 
 class AntiSpamMiddleware(BaseMiddleware):
     def __init__(self, limit_seconds: float = 1.0):
