@@ -1,9 +1,15 @@
 import datetime
 import sqlite3
 
+DB_PATH = "habits.db"
+
+
+def _connect() -> sqlite3.Connection:
+    return sqlite3.connect(DB_PATH)
+
 
 def init_db():
-    conn = sqlite3.connect("habits.db")
+    conn = _connect()
     cursor = conn.cursor()
     cursor.execute("""
         CREATE TABLE IF NOT EXISTS habits (
@@ -26,7 +32,7 @@ def init_db():
 
 
 def add_habit(user_id: int, habit_name: str):
-    conn = sqlite3.connect("habits.db")
+    conn = _connect()
     cursor = conn.cursor()
     cursor.execute(
         "INSERT INTO habits (user_id, habit_name) VALUES (?, ?)",
@@ -37,7 +43,7 @@ def add_habit(user_id: int, habit_name: str):
 
 
 def get_habits(user_id: int):
-    conn = sqlite3.connect("habits.db")
+    conn = _connect()
     cursor = conn.cursor()
     cursor.execute("SELECT habit_name FROM habits WHERE user_id = ?", (user_id,))
     habits = cursor.fetchall()
@@ -47,7 +53,7 @@ def get_habits(user_id: int):
 
 
 def delete_habit(user_id: int, habit_name: str):
-    conn = sqlite3.connect("habits.db")
+    conn = _connect()
     cursor = conn.cursor()
     cursor.execute(
         "DELETE FROM habits WHERE user_id = ? AND habit_name = ?",
@@ -58,7 +64,7 @@ def delete_habit(user_id: int, habit_name: str):
 
 
 def log_habit(user_id: int, habit_name: str):
-    conn = sqlite3.connect("habits.db")
+    conn = _connect()
     cursor = conn.cursor()
 
     today = datetime.date.today().isoformat()
@@ -72,7 +78,7 @@ def log_habit(user_id: int, habit_name: str):
 
 
 def get_habit_stats(user_id: int):
-    conn = sqlite3.connect("habits.db")
+    conn = _connect()
     cursor = conn.cursor()
     cursor.execute(
         """
@@ -91,7 +97,7 @@ def get_habit_stats(user_id: int):
 
 
 def check_habit_logged_today(user_id: int, habit_name: str) -> bool:
-    conn = sqlite3.connect("habits.db")
+    conn = _connect()
     cursor = conn.cursor()
 
     today = datetime.date.today().isoformat()
@@ -111,7 +117,7 @@ def check_habit_logged_today(user_id: int, habit_name: str) -> bool:
 
 
 def get_habit_streak(user_id: int, habit_name: str) -> int:
-    conn = sqlite3.connect("habits.db")
+    conn = _connect()
     cursor = conn.cursor()
 
     cursor.execute(
@@ -153,7 +159,7 @@ def get_habit_streak(user_id: int, habit_name: str) -> int:
 
 
 def get_all_users() -> list[int]:
-    conn = sqlite3.connect("habits.db")
+    conn = _connect()
     cursor = conn.cursor()
     cursor.execute("SELECT DISTINCT user_id FROM habits")
     users = [row[0] for row in cursor.fetchall()]
@@ -162,7 +168,7 @@ def get_all_users() -> list[int]:
 
 
 def rename_habit(user_id: int, old_name: str, new_name: str):
-    conn = sqlite3.connect("habits.db")
+    conn = _connect()
     cursor = conn.cursor()
 
     cursor.execute(
@@ -186,7 +192,7 @@ def rename_habit(user_id: int, old_name: str, new_name: str):
 
 
 def get_all_logs(user_id: int) -> list[tuple]:
-    conn = sqlite3.connect("habits.db")
+    conn = _connect()
     cursor = conn.cursor()
     cursor.execute(
         """
@@ -202,7 +208,7 @@ def get_all_logs(user_id: int) -> list[tuple]:
 
 
 def undo_habit_log(user_id: int, habit_name: str):
-    conn = sqlite3.connect("habits.db")
+    conn = _connect()
     cursor = conn.cursor()
     cursor.execute(
         """
