@@ -27,6 +27,17 @@ def init_db():
             date TEXT
         )
     """)
+
+    cursor.execute("""
+        CREATE INDEX IF NOT EXISTS idx_habits_user
+        ON habits (user_id)
+    """)
+
+    cursor.execute("""
+        CREATE INDEX IF NOT EXISTS idx_habit_logs_user_habit_date
+        ON habit_logs (user_id, habit_name, date)
+    """)
+
     conn.commit()
     conn.close()
 
